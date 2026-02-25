@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Bus Tracker</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Live Bus Tracker</h2>
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    // Initialize map
+    var map = L.map('map').setView([13.1205452, 80.285264], 15);
+
+    // Add FREE OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Bus Icon (Red)
+    var busIcon = L.icon({
+        iconUrl: "https://maps.google.com/mapfiles/ms/icons/red-dot.png",
+        iconSize: [32, 32]
+    });
+
+    // Stop Icon (Blue)
+    var stopIcon = L.icon({
+        iconUrl: "https://maps.google.com/mapfiles/ms/icons/blue-dot.png",
+        iconSize: [32, 32]
+    });
+
+    // Create bus marker
+    var marker = L.marker([13.1205452, 80.285264], { icon: busIcon })
+        .addTo(map)
+        .bindPopup("Bus Location")
+        .openPopup();
+
+    // Bus Stops List
+    var stops = [
+        { name: "Stop 1", lat: 13.121000, lng: 80.284500 },
+        { name: "Stop 2", lat: 13.119500, lng: 80.287000 },
+        { name: "Stop 3", lat: 13.118000, lng: 80.283000 }
+    ];
+
+    // Add stop markers
+    stops.forEach(function(stop) {
+        L.marker([stop.lat, stop.lng], { icon: stopIcon })
+            .addTo(map)
+            .bindPopup(stop.name);
+    });
+
+    // Update location every 5 seconds
+    setInterval(updateLocation, 5000);
+
+    async function updateLocation() {
+        try {
+            const response = await fetch("https://rayden-unmilitarized-ellie.ngrok-free.dev/location");
+            const data = await response.json();
+            
+            if (data.latitude && data.longitude) {
+                var newLatLng = [data.latitude, data.longitude];
+
+                marker.setLatLng(newLatLng);
+                map.setView(newLatLng);
+            }
+
+        } catch (error) {
+            console.log("Error fetching location:", error);
+        }
+    }
+</script>
+
+</body>
+</html>

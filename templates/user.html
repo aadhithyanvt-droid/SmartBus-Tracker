@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bus Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+</head>
+<h2>Live Bus Tracking</h2>
+<body>
+<button onclick="logout()">Logout</button>
+
+<div id="map" style="height:500px;"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+function logout(){
+    window.location.href="/";
+}
+
+// FULL ROUTE (Chennai → MNMJEC)
+const route = [
+    [13.1231,80.2904],  // Tondiarpet
+    [13.1155,80.2846],  // Maharani Theatre
+    [13.1115,80.2782],  // Pandian Theatre
+    [13.1035,80.2793],  // Mint
+    [13.0904,80.2765],
+    [13.0842,80.2789],
+    [13.0826,80.2735],
+    [13.0705,80.2508],
+    [13.0514,80.2266],
+    [13.0418,80.2341],
+    [13.0235,80.2239],
+    [13.0231,80.2209],
+    [13.0170,80.2315],
+    [13.0107,80.2204],
+    [12.9993,80.2043],
+    [12.9855,80.2139],
+    [12.9731,80.2200],
+    [12.9603,80.2436],
+    [12.9140,80.2260]  // MNMJEC
+];
+
+// Stop names for popup labels
+const stopNames = [
+    "Tondiarpet",
+    "Maharani Theatre",
+    "Pandian Theatre",
+    "Mint",
+    "Stop 5",
+    "Stop 6",
+    "Stop 7",
+    "Loyola",
+    "Kodambakkam",
+    "T Nagar",
+    "Saidapet Metro",
+    "Saidapet",
+    "Chinnamalai",
+    "Checkpost",
+    "Dhandeeshwaram",
+    "Vijaya Nagar",
+    "Baby Nagar",
+    "Taramani",
+    "MNMJEC College"
+];
+
+let map = L.map('map');
+map.fitBounds(route);
+
+// Dark premium map
+L.tileLayer(
+  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+  { attribution:'© OpenStreetMap & CartoDB'}
+).addTo(map);
+
+// Blue full route
+L.polyline(route,{
+    color:"blue",
+    weight:5
+}).addTo(map);
+
+// Add stop markers with labels
+route.forEach((point,index)=>{
+    L.circleMarker(point,{
+        radius:6,
+        color:"yellow"
+    })
+    .addTo(map)
+    .bindPopup(stopNames[index]);
+});
+
+// Bus marker
+let marker = L.marker(route[0]).addTo(map);
+
+// Red covered route
+let coveredRoute = [];
+let coveredLine = L.polyline([],{
+    color:"red",
+    weight:6
+}).addTo(map);
+
+// Live GPS update
+setInterval(updateLocation,5000);
+
+async function updateLocation(){
+    const res = await fetch("/location");
+    const data = await res.json();
+
+    if(!data.latitude) return;
+
+    const lat = parseFloat(data.latitude);
+    const lng = parseFloat(data.longitude);
+
+    marker.setLatLng([lat,lng]);
+
+    coveredRoute.push([lat,lng]);
+    coveredLine.setLatLngs(coveredRoute);
+}
+
+</script>
+</body>
+</html>

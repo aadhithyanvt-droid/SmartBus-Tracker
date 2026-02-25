@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Admin Dashboard</h1>
+
+    <div class="card">
+        <h3>Registered Users</h3>
+        <table id="usersTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Live Bus Location</h3>
+        <p id="busLocation">Loading...</p>
+    </div>
+
+    <button onclick="logout()">Logout</button>
+
+</div>
+
+<script>
+
+async function loadUsers(){
+    const res = await fetch("/check-users");
+    const users = await res.json();
+
+    const table = document.querySelector("#usersTable tbody");
+    table.innerHTML = "";
+
+    users.forEach(user => {
+        table.innerHTML += `
+            <tr>
+                <td>${user[0]}</td>
+                <td>${user[1]}</td>
+            </tr>
+        `;
+    });
+}
+
+async function loadLocation(){
+    const res = await fetch("/location");
+    const data = await res.json();
+
+    if(data.latitude){
+        document.getElementById("busLocation").innerText =
+            "Lat: " + data.latitude + " | Lng: " + data.longitude;
+    }
+}
+
+function logout(){
+    window.location.href="/";
+}
+
+loadUsers();
+loadLocation();
+setInterval(loadLocation, 5000);
+
+</script>
+
+</body>
+</html>

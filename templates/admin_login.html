@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="card">
+        <h2>Admin Login</h2>
+
+        <input type="text" id="adminUser" placeholder="Username">
+        <input type="password" id="adminPass" placeholder="Password">
+        <button onclick="adminLogin()">Login</button>
+    </div>
+</div>
+
+<script>
+async function adminLogin(){
+    const username = document.getElementById("adminUser").value;
+    const password = document.getElementById("adminPass").value;
+
+    const res = await fetch("/admin-login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({username,password})
+    });
+
+    const data = await res.json();
+
+    if(data.message){
+        window.location.href="/admin";
+    } else {
+        alert("Invalid Admin");
+    }
+}
+</script>
+
+</body>
+</html>
