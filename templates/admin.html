@@ -4,71 +4,108 @@
     <title>Admin Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
 </head>
+
 <body>
 
 <div class="container">
 
     <h1>Admin Dashboard</h1>
 
-    <div class="card">
-        <h3>Registered Users</h3>
-        <table id="usersTable">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Username</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
+    <!-- Seat Status -->
+    <div class="stats-card">
+        <h3>Bus Seat Status</h3>
+        <p id="seatInfo"></p>
     </div>
 
-    <div class="card">
+    <!-- Users -->
+    <div class="users-card">
+        <h3>Registered Students</h3>
+        <div id="userList"></div>
+    </div>
+
+    <!-- Map -->
+    <div class="map-card">
         <h3>Live Bus Location</h3>
-        <p id="busLocation">Loading...</p>
+        <div id="adminMap" style="height:250px;"></div>
     </div>
 
     <button onclick="logout()">Logout</button>
 
 </div>
 
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
 <script>
 
-async function loadUsers(){
-    const res = await fetch("/check-users");
-    const users = await res.json();
-
-    const table = document.querySelector("#usersTable tbody");
-    table.innerHTML = "";
-
-    users.forEach(user => {
-        table.innerHTML += `
-            <tr>
-                <td>${user[0]}</td>
-                <td>${user[1]}</td>
-            </tr>
-        `;
-    });
-}
-
-async function loadLocation(){
-    const res = await fetch("/location");
-    const data = await res.json();
-
-    if(data.latitude){
-        document.getElementById("busLocation").innerText =
-            "Lat: " + data.latitude + " | Lng: " + data.longitude;
-    }
-}
-
+// ---------------- LOGOUT ----------------
 function logout(){
     window.location.href="/";
 }
 
+// ---------------- SMALL LIVE MAP ----------------
+let adminMap = L.map('adminMap').setView([13.05,80.22], 12);
+
+L.tileLayer(
+  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+  { attribution:'© OpenStreetMap & CartoDB'}
+).addTo(adminMap);
+
+let adminMarker = L.marker([13.05,80.22]).addTo(adminMap);
+
+async function updateAdminLocation(){
+    const res = await fetch("/location");
+    const data = await res.json();
+
+    if(!data.latitude) return;
+
+    adminMarker.setLatLng([data.latitude, data.longitude]);
+    adminMap.panTo([data.latitude, data.longitude]);
+}
+
+setInterval(updateAdminLocation, 5000);
+
+// ---------------- LOAD USERS + SEAT INFO ----------------
+async function loadUsers(){
+    const res = await fetch("/check-users");
+    const data = await res.json();
+
+    // Seat info
+    document.getElementById("seatInfo").innerHTML =
+        "Total Seats: " + data.capacity +
+        " | Registered: " + data.total_registered +
+        " | Remaining: " + data.remaining;
+
+    // User list
+    let html = "";
+
+    data.users.forEach(user => {
+        html += `
+    <div class="student-card">
+        <strong>${user[1]}</strong><br>
+        Stop: ${user[3]}<br>
+        Dept: ${user[4]}<br>
+        Year: ${user[5]}
+        <button onclick="deleteUser('${user[1]}')">Delete</button>
+    </div>
+`;
+    });
+
+    document.getElementById("userList").innerHTML = html;
+}
+
+async function deleteUser(username){
+    await fetch("/delete-user",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({username})
+    });
+
+    loadUsers();
+}
+
 loadUsers();
-loadLocation();
-setInterval(loadLocation, 5000);
 
 </script>
 

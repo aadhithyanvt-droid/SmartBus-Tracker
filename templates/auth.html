@@ -17,9 +17,10 @@
             <input type="text" id="username" placeholder="Username">
             <input type="password" id="password" placeholder="Password">
             <button onclick="login()">Login</button>
+
             <div class="switch" onclick="window.location.href='/admin-login-page'">
-    Admin Login
-</div>
+                Admin Login
+            </div>
 
             <div class="switch" onclick="showRegister()">
                 Create new account
@@ -29,8 +30,44 @@
         <!-- REGISTER -->
         <div id="registerForm" class="hidden">
             <h2>Create Account</h2>
+
             <input type="text" id="regUsername" placeholder="Username">
             <input type="password" id="regPassword" placeholder="Password">
+
+            <!-- STOP -->
+            <select id="regStop">
+                <option value="">Select Stop</option>
+                <option>Tondiarpet</option>
+                <option>Maharani Theatre</option>
+                <option>Pandian Theatre</option>
+                <option>Mint</option>
+                <option>Loyola</option>
+                <option>Kodambakkam</option>
+                <option>T Nagar</option>
+                <option>Saidapet</option>
+                <option>Taramani</option>
+            </select>
+
+            <!-- DEPARTMENT -->
+            <select id="regDepartment">
+                <option value="">Select Department</option>
+                <option value="CSE">CSE</option>
+                <option value="IT">IT</option>
+                <option value="ECE">ECE</option>
+                <option value="EEE">EEE</option>
+                <option value="MECH">MECH</option>
+                <option value="CIVIL">CIVIL</option>
+            </select>
+
+            <!-- YEAR -->
+            <select id="regYear">
+                <option value="">Select Year</option>
+                <option value="1">I Year</option>
+                <option value="2">II Year</option>
+                <option value="3">III Year</option>
+                <option value="4">IV Year</option>
+            </select>
+
             <button onclick="register()">Register</button>
 
             <div class="switch" onclick="showLogin()">
@@ -42,6 +79,8 @@
 </div>
 
 <script>
+
+// ---------------- FORM SWITCH ----------------
 function showRegister(){
     document.getElementById("loginForm").classList.add("hidden");
     document.getElementById("registerForm").classList.remove("hidden");
@@ -52,14 +91,40 @@ function showLogin(){
     document.getElementById("loginForm").classList.remove("hidden");
 }
 
+// ---------------- REGISTER ----------------
 async function register(){
-    const username = document.getElementById("regUsername").value;
-    const password = document.getElementById("regPassword").value;
+
+    const username = document.getElementById("regUsername").value.trim();
+    const password = document.getElementById("regPassword").value.trim();
+    const stop = document.getElementById("regStop").value;
+    const department = document.getElementById("regDepartment").value;
+    const year = document.getElementById("regYear").value;
+
+    if(!username || !password){
+        alert("Enter username and password");
+        return;
+    }
+
+    if(!stop){
+        alert("Please select a stop");
+        return;
+    }
+
+    if(!department || !year){
+        alert("Please select Department and Year");
+        return;
+    }
 
     const res = await fetch("/register",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({username,password})
+        body: JSON.stringify({
+            username,
+            password,
+            stop,
+            department,
+            year
+        })
     });
 
     const data = await res.json();
@@ -70,9 +135,16 @@ async function register(){
     }
 }
 
+// ---------------- LOGIN ----------------
 async function login(){
-    const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if(!username || !password){
+        alert("Enter username and password");
+        return;
+    }
 
     const res = await fetch("/login",{
         method:"POST",
@@ -83,11 +155,14 @@ async function login(){
     const data = await res.json();
 
     if(data.message){
+        localStorage.setItem("username", username);
+        localStorage.setItem("stop", data.stop);
         window.location.href="/map";
     } else {
         alert("Invalid Login");
     }
 }
+
 </script>
 
 </body>

@@ -3,30 +3,52 @@
 <head>
     <title>Bus Tracker</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
-
 </head>
-<h2>Live Bus Tracking</h2>
 <body>
+    <div>
+<divclass="info-card">
+<h2>Live Bus Tracking</h2>
+<h3 id="welcomeUser"></h3>
+<h4 id="userStop"></h4>
+<p id="busStatus"></p>
+<p id="etaInfo"></p>
 <button onclick="logout()">Logout</button>
+    </div>
 
-<div id="map" style="height:500px;"></div>
+<div id="map"></div>
+<p id="etaInfo"></p>
+<p id="busStatus"></p>
 
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
 <script>
 
+// -------------------- USER INFO --------------------
+
+const username = localStorage.getItem("username");
+const stop = localStorage.getItem("stop");
+
+if(username){
+    document.getElementById("welcomeUser").innerText = "Welcome, " + username;
+}
+
+if(stop){
+    document.getElementById("userStop").innerText = "Your Stop: " + stop;
+}
+
 function logout(){
     window.location.href="/";
 }
 
-// FULL ROUTE (Chennai → MNMJEC)
+// -------------------- ROUTE DATA --------------------
+
 const route = [
-    [13.1231,80.2904],  // Tondiarpet
-    [13.1155,80.2846],  // Maharani Theatre
-    [13.1115,80.2782],  // Pandian Theatre
-    [13.1035,80.2793],  // Mint
+    [13.1231,80.2904],
+    [13.1155,80.2846],
+    [13.1115,80.2782],
+    [13.1035,80.2793],
     [13.0904,80.2765],
     [13.0842,80.2789],
     [13.0826,80.2735],
@@ -41,85 +63,159 @@ const route = [
     [12.9855,80.2139],
     [12.9731,80.2200],
     [12.9603,80.2436],
-    [12.9140,80.2260]  // MNMJEC
+    [12.9140,80.2260]
 ];
 
-// Stop names for popup labels
 const stopNames = [
-    "Tondiarpet",
-    "Maharani Theatre",
-    "Pandian Theatre",
-    "Mint",
-    "Stop 5",
-    "Stop 6",
-    "Stop 7",
-    "Loyola",
-    "Kodambakkam",
-    "T Nagar",
-    "Saidapet Metro",
-    "Saidapet",
-    "Chinnamalai",
-    "Checkpost",
-    "Dhandeeshwaram",
-    "Vijaya Nagar",
-    "Baby Nagar",
-    "Taramani",
-    "MNMJEC College"
+    "Tondiarpet","Maharani Theatre","Pandian Theatre","Mint",
+    "Stop 5","Stop 6","Stop 7","Loyola","Kodambakkam",
+    "T Nagar","Saidapet Metro","Saidapet","Chinnamalai",
+    "Checkpost","Dhandeeshwaram","Vijaya Nagar",
+    "Baby Nagar","Taramani","MNMJEC College"
 ];
 
-let map = L.map('map');
+// -------------------- MAP INIT --------------------
+
+let map = L.map('map').setView(route[0], 14);
 map.fitBounds(route);
 
-// Dark premium map
-L.tileLayer(
-  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-  { attribution:'© OpenStreetMap & CartoDB'}
-).addTo(map);
-
-// Blue full route
-L.polyline(route,{
-    color:"blue",
-    weight:5
+L.tileLayer('https://api.maptiler.com/maps/bright/{z}/{x}/{y}.png?key=NgRE8OvidrGJ3033kqGJ', {
+    attribution: '&copy; MapTiler & OpenStreetMap contributors'
 }).addTo(map);
 
-// Add stop markers with labels
+
+
 route.forEach((point,index)=>{
     L.circleMarker(point,{
         radius:6,
         color:"yellow"
-    })
-    .addTo(map)
-    .bindPopup(stopNames[index]);
+    }).addTo(map).bindPopup(stopNames[index]);
 });
 
-// Bus marker
-let marker = L.marker(route[0]).addTo(map);
+// -------------------- ICONS --------------------
 
-// Red covered route
+const destinationIcon = L.icon({
+    iconUrl: "{{ url_for('static', filename='images/loc.jpg') }}",
+    iconSize: [45,45]
+});
+
+L.marker(route[route.length-1], {icon: destinationIcon})
+    .addTo(map)
+    .bindPopup("Destination Reached");
+
+const busIcon = L.icon({
+    iconUrl: "{{ url_for('static', filename='images/bus_logo.webp') }}",
+    iconSize: [40,40]
+});
+
+let marker = L.marker(route[0], {icon: busIcon}).addTo(map);
+
 let coveredRoute = [];
 let coveredLine = L.polyline([],{
     color:"red",
     weight:6
 }).addTo(map);
 
-// Live GPS update
+// -------------------- GPS UPDATE --------------------
+// ---- SPEED SMOOTHING ----
+let speedHistory = [];
+
+function getAverageSpeed(newSpeed){
+    speedHistory.push(newSpeed);
+
+    if(speedHistory.length > 3){
+        speedHistory.shift(); // remove oldest
+    }
+
+    const sum = speedHistory.reduce((a,b)=>a+b,0);
+    return sum / speedHistory.length;
+}
 setInterval(updateLocation,5000);
 
 async function updateLocation(){
+
     const res = await fetch("/location");
     const data = await res.json();
 
-    if(!data.latitude) return;
+    if(!data.latitude || !data.longitude) return;
 
     const lat = parseFloat(data.latitude);
     const lng = parseFloat(data.longitude);
+    const speedMs = parseFloat(data.speed) || 0;
+    const speedKmhRaw = speedMs * 3.6;
+
+    // Smooth speed FIRST
+    const speedKmh = getAverageSpeed(speedKmhRaw);
+
+    // ---------------- BUS STATUS ----------------
+    let statusText = "";
+
+    if(speedKmh > 20){
+        statusText = "🟢 Bus Moving";
+    }else if(speedKmh > 5){
+        statusText = "🟡 Slow Traffic";
+    }else{
+        statusText = "🔴 Bus Stopped";
+    }
+
+    document.getElementById("busStatus").innerText = statusText;
+
+    // ---------------- USER STOP CALC ----------------
+
+    const userStopIndex = stopNames.indexOf(stop);
+    if(userStopIndex === -1) return;
+
+    const userStopCoords = route[userStopIndex];
+
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2-lat1) * Math.PI/180;
+        const dLon = (lon2-lon1) * Math.PI/180;
+
+        const a =
+            Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1*Math.PI/180) *
+            Math.cos(lat2*Math.PI/180) *
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c;
+    }
+
+    const distance = calculateDistance(
+        lat, lng,
+        userStopCoords[0],
+        userStopCoords[1]
+    );
+
+    let etaText = "";
+
+    if(speedKmh > 5){
+        const etaMinutes = (distance / speedKmh) * 60;
+        etaText = "Distance: " + distance.toFixed(2) +
+                  " km | ETA: " + etaMinutes.toFixed(1) + " mins";
+    }else{
+        etaText = "Bus is currently stopped";
+    }
+
+    document.getElementById("etaInfo").innerHTML = etaText;
+
+    if(distance < 0.5){
+        alert("Bus is arriving soon!");
+    }
+
+    // ---------------- MOVE BUS ----------------
 
     marker.setLatLng([lat,lng]);
+
+    map.flyTo([lat,lng], 16, {
+        animate: true,
+        duration: 1.2
+    });
 
     coveredRoute.push([lat,lng]);
     coveredLine.setLatLngs(coveredRoute);
 }
-
 </script>
 </body>
 </html>

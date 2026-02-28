@@ -1,51 +1,80 @@
-/* Global */
+/* ---------------- GLOBAL ---------------- */
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #111;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
     color: white;
     text-align: center;
 }
 
-/* Heading */
+/* ---------------- HEADER ---------------- */
 h2 {
     margin-top: 15px;
-    font-size: 22px;
+    font-size: 24px;
+    letter-spacing: 1px;
 }
 
-/* Buttons */
+/* ---------------- CARD CONTAINER ---------------- */
+.info-card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 15px;
+    margin: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+
+/* ---------------- BUTTON ---------------- */
 button {
-    padding: 10px 18px;
+    padding: 10px 20px;
     font-size: 14px;
     border: none;
-    border-radius: 8px;
-    background: #00c6ff;
-    color: black;
+    border-radius: 25px;
+    background: linear-gradient(45deg,#00c6ff,#0072ff);
+    color: white;
     cursor: pointer;
+    transition: 0.3s ease;
     margin: 10px;
 }
 
 button:hover {
-    background: #00a0d6;
+    transform: scale(1.05);
+    opacity: 0.9;
 }
 
-/* Map */
+/* ---------------- MAP ---------------- */
 #map {
-    width: 100%;
+    width: 95%;
     height: 70vh;
-    margin-top: 10px;
-    border-radius: 10px;
+    margin: 10px auto;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
 }
 
-/* Responsive */
+/* ---------------- STATUS BADGE ---------------- */
+#busStatus {
+    font-weight: bold;
+    font-size: 16px;
+    margin-top: 8px;
+}
+
+/* ---------------- ETA ---------------- */
+#etaInfo {
+    font-size: 15px;
+    margin-top: 5px;
+    color: #00ffcc;
+}
+
+/* ---------------- RESPONSIVE ---------------- */
 @media (max-width: 600px) {
+
     h2 {
         font-size: 18px;
     }
 
     button {
-        width: 90%;
-        font-size: 16px;
+        width: 85%;
+        font-size: 15px;
     }
 
     #map {
