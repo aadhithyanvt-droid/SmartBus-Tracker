@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SmartBus – Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--cyan:#00f5ff;--purple:#8b5cf6;--green:#22c55e;--bg:#0f172a;--card:rgba(255,255,255,0.05);--text:#e5e7eb;--muted:#94a3b8;--border:rgba(0,245,255,0.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#cvs{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;width:100%;max-width:460px;padding:1rem}
+.hdr{text-align:center;margin-bottom:1.8rem}
+.logo{font-family:'Orbitron',monospace;font-weight:900;font-size:1.7rem;color:var(--cyan);text-shadow:0 0 18px rgba(0,245,255,.5);display:block}
+.logo b{color:var(--purple)}
+.hsub{color:var(--muted);font-size:.88rem;margin-top:.2rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2.2rem;backdrop-filter:blur(20px);box-shadow:0 0 55px rgba(0,245,255,.05)}
+.tabs{display:flex;background:rgba(0,0,0,.3);border-radius:10px;padding:3px;margin-bottom:1.8rem}
+.tab{flex:1;padding:.6rem;font-family:'Orbitron',monospace;font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;transition:all .3s}
+.tab.on{background:linear-gradient(135deg,rgba(0,245,255,.14),rgba(139,92,246,.14));color:var(--cyan);box-shadow:0 0 18px rgba(0,245,255,.12)}
+.form{display:none;flex-direction:column;gap:1.1rem;animation:fadeU .35s ease}
+.form.on{display:flex}
+.fg{display:flex;flex-direction:column;gap:.35rem}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.inp,.sel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:.7rem .9rem;font-family:'Rajdhani',sans-serif;font-size:.98rem;color:var(--text);outline:none;width:100%;transition:all .3s}
+.inp:focus,.sel:focus{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,245,255,.14);background:rgba(0,245,255,.04)}
+.sel{cursor:pointer}.sel option{background:#0f172a}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.sbtn{font-family:'Orbitron',monospace;font-size:.72rem;font-weight:700;letter-spacing:1.5px;padding:.85rem;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(135deg,var(--cyan),#0ea5e9);color:#0f172a;box-shadow:0 0 18px rgba(0,245,255,.28);transition:all .3s;margin-top:.4rem}
+.sbtn:hover{box-shadow:0 0 32px rgba(0,245,255,.6);transform:translateY(-2px)}
+.sbtn:disabled{opacity:.55;pointer-events:none}
+.alert{padding:.7rem .9rem;border-radius:10px;font-size:.88rem;font-weight:500;display:none}
+.alert.show{display:block;animation:fadeU .3s ease}
+.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171}
+.back{display:block;text-align:center;margin-top:1.4rem;color:var(--muted);font-size:.85rem;text-decoration:none;transition:color .2s}
+.back:hover{color:var(--cyan)}
+@keyframes fadeU{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:420px){.row{grid-template-columns:1fr}.card{padding:1.5rem 1rem}}
+</style>
+</head>
+<body>
+<canvas id="cvs"></canvas>
+<div class="wrap">
+  <div class="hdr">
+    <span class="logo">SMART<b>BUS</b></span>
+    <div class="hsub">Student Portal</div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab on" onclick="sw('login')">Login</button>
+      <button class="tab" onclick="sw('reg')">Register</button>
+    </div>
+
+    <!-- Login -->
+    <form class="form on" id="lf">
+      <div id="la" class="alert"></div>
+      <div class="fg"><label class="lbl">Username</label><input class="inp" id="lu" placeholder="Enter username" required/></div>
+      <div class="fg"><label class="lbl">Password</label><input class="inp" type="password" id="lp" placeholder="Enter password" required/></div>
+      <button type="submit" class="sbtn">ACCESS SYSTEM →</button>
+    </form>
+
+    <!-- Register -->
+    <form class="form" id="rf">
+      <div id="ra" class="alert"></div>
+      <div class="fg"><label class="lbl">Username</label><input class="inp" id="ru" placeholder="Choose username" required/></div>
+      <div class="fg"><label class="lbl">Password</label><input class="inp" type="password" id="rp" placeholder="Create password" required/></div>
+      <div class="fg"><label class="lbl">Bus Stop</label><input class="inp" id="rs" placeholder="e.g. Main Gate, Block B"/></div>
+      <div class="row">
+        <div class="fg"><label class="lbl">Department</label><input class="inp" id="rd" placeholder="e.g. CSE"/></div>
+        <div class="fg"><label class="lbl">Year</label>
+          <select class="sel" id="ry">
+            <option value="">Select</option>
+            <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="sbtn">CREATE ACCOUNT →</button>
+    </form>
+  </div>
+  <a href="/" class="back">← Back to Home</a>
+</div>
+<script>
+const cv=document.getElementById('cvs'),cx=cv.getContext('2d');
+function rs(){cv.width=window.innerWidth;cv.height=window.innerHeight}rs();window.addEventListener('resize',rs);
+(function d(){cx.clearRect(0,0,cv.width,cv.height);cx.strokeStyle='rgba(0,245,255,0.03)';cx.lineWidth=1;
+for(let x=0;x<cv.width;x+=65){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,cv.height);cx.stroke()}
+for(let y=0;y<cv.height;y+=65){cx.beginPath();cx.moveTo(0,y);cx.lineTo(cv.width,y);cx.stroke()}
+const g=cx.createRadialGradient(cv.width/2,cv.height/2,0,cv.width/2,cv.height/2,400);
+g.addColorStop(0,'rgba(0,245,255,0.04)');g.addColorStop(1,'transparent');cx.fillStyle=g;cx.fillRect(0,0,cv.width,cv.height);
+requestAnimationFrame(d)})();
+
+function sw(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',(i===0&&t==='login')||(i===1&&t==='reg')));
+  document.getElementById('lf').classList.toggle('on',t==='login');
+  document.getElementById('rf').classList.toggle('on',t==='reg');
+}
+function alert2(id,msg,type){const el=document.getElementById(id);el.textContent=msg;el.className=`alert show ${type}`}
+
+document.getElementById('lf').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='AUTHENTICATING...';
+  try{
+    const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:document.getElementById('lu').value,password:document.getElementById('lp').value})});
+    const d=await r.json();
+    if(d.success){alert2('la','✓ Access granted! Redirecting...','ok');setTimeout(()=>location.href='/map',900)}
+    else{alert2('la','✗ '+d.message,'err');btn.disabled=false;btn.textContent='ACCESS SYSTEM →'}
+  }catch{alert2('la','✗ Connection error','err');btn.disabled=false;btn.textContent='ACCESS SYSTEM →'}
+});
+
+document.getElementById('rf').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='REGISTERING...';
+  try{
+    const r=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:document.getElementById('ru').value,password:document.getElementById('rp').value,
+        stop:document.getElementById('rs').value,department:document.getElementById('rd').value,year:document.getElementById('ry').value})});
+    const d=await r.json();
+    if(d.success){alert2('ra','✓ Account created! You can now login.','ok');setTimeout(()=>sw('login'),1400)}
+    else alert2('ra','✗ '+d.message,'err');
+  }catch{alert2('ra','✗ Connection error','err')}
+  btn.disabled=false;btn.textContent='CREATE ACCOUNT →';
+});
+</script>
+</body>
+</html>

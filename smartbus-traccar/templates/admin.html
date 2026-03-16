@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SmartBus – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--cyan:#00f5ff;--purple:#8b5cf6;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;
+  --bg:#0f172a;--card:rgba(255,255,255,0.04);--text:#e5e7eb;--muted:#94a3b8;--border:rgba(0,245,255,0.11)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.85rem 2rem;
+  background:rgba(15,23,42,.98);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:99}
+.logo{font-family:'Orbitron',monospace;font-weight:900;font-size:1.15rem;color:var(--cyan);text-shadow:0 0 14px rgba(0,245,255,.4)}
+.logo b{color:var(--purple)}
+.logo small{font-size:.7rem;color:var(--muted);font-weight:400;margin-left:.5rem}
+.clock{font-family:'Orbitron',monospace;font-size:.78rem;color:var(--muted);letter-spacing:1px}
+.tbr{display:flex;gap:.7rem;align-items:center}
+.ac{display:flex;align-items:center;gap:.4rem;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);border-radius:8px;padding:.35rem .8rem;font-size:.78rem;color:var(--purple);font-weight:600}
+.lbtn{font-family:'Orbitron',monospace;font-size:.62rem;font-weight:700;letter-spacing:1px;padding:.4rem .75rem;
+  background:transparent;border:1px solid rgba(239,68,68,.4);border-radius:8px;color:#f87171;cursor:pointer;transition:all .25s}
+.lbtn:hover{background:rgba(239,68,68,.1)}
+
+/* ── GRID ── */
+.dash{max-width:1400px;margin:0 auto;width:100%;padding:1.4rem;display:grid;gap:1.3rem;
+  grid-template-columns:380px 1fr;grid-template-rows:auto auto auto}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;backdrop-filter:blur(12px)}
+.ch{padding:.9rem 1.3rem;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between}
+.ct{font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
+.cb{padding:1.3rem}
+
+/* BADGE */
+.badge{font-size:.65rem;font-weight:700;letter-spacing:1px;padding:.2rem .6rem;border-radius:100px}
+.b-on{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.b-off{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#f87171}
+.b-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--yellow)}
+
+/* STATS ── */
+.stats-panel{grid-column:2;grid-row:1}
+.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;height:100%}
+.stile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;
+  backdrop-filter:blur(12px);transition:border-color .3s;position:relative;overflow:hidden}
+.stile:hover{border-color:rgba(0,245,255,.28)}
+.stile::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.stile.c::after{background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
+.stile.g::after{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.stile.p::after{background:linear-gradient(90deg,transparent,var(--purple),transparent)}
+.tico{font-size:1.7rem;margin-bottom:.55rem}
+.tval{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;margin-bottom:.2rem}
+.tval.c{color:var(--cyan);text-shadow:0 0 16px rgba(0,245,255,.35)}
+.tval.g{color:var(--green);text-shadow:0 0 16px rgba(34,197,94,.35)}
+.tval.p{color:var(--purple)}
+.tlab{font-size:.75rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+/* BUS STATUS ── */
+.bus-panel{grid-column:1;grid-row:1;display:flex;flex-direction:column}
+.gps-box{background:rgba(0,0,0,.35);border:1px solid rgba(0,245,255,.1);border-radius:12px;padding:1rem;
+  font-family:monospace;font-size:.82rem;color:var(--green);line-height:2;margin-bottom:1rem}
+.gk{color:var(--muted);font-size:.72rem}
+
+/* Traccar Config ── */
+.trac-panel{grid-column:1;grid-row:2}
+.inp,.sel{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:9px;
+  padding:.6rem .8rem;font-family:'Rajdhani',sans-serif;font-size:.92rem;color:var(--text);
+  outline:none;width:100%;transition:all .3s;margin-bottom:.7rem}
+.inp:focus,.sel:focus{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,245,255,.12)}
+.inp.p:focus{border-color:var(--purple);box-shadow:0 0 12px rgba(139,92,246,.15)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.btn{font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;letter-spacing:1.5px;padding:.65rem;
+  border:none;border-radius:9px;cursor:pointer;transition:all .25s;width:100%;margin-bottom:.5rem}
+.btn-c{background:linear-gradient(135deg,var(--cyan),#0ea5e9);color:#0f172a;box-shadow:0 0 15px rgba(0,245,255,.25)}
+.btn-c:hover{box-shadow:0 0 28px rgba(0,245,255,.55);transform:translateY(-1px)}
+.btn-p{background:linear-gradient(135deg,var(--purple),#7c3aed);color:#fff;box-shadow:0 0 15px rgba(139,92,246,.3)}
+.btn-p:hover{box-shadow:0 0 28px rgba(139,92,246,.55);transform:translateY(-1px)}
+.btn-g{background:linear-gradient(135deg,var(--green),#16a34a);color:#0f172a;box-shadow:0 0 15px rgba(34,197,94,.25)}
+.btn-g:hover{box-shadow:0 0 28px rgba(34,197,94,.55);transform:translateY(-1px)}
+.btn-del{font-family:'Orbitron',monospace;font-size:.6rem;font-weight:700;letter-spacing:1px;padding:.32rem .65rem;
+  background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:6px;color:#f87171;cursor:pointer;transition:all .2s}
+.btn-del:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.5)}
+.divider{border:none;border-top:1px solid rgba(255,255,255,.06);margin:.8rem 0}
+.slabel{font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.4rem}
+
+/* MANUAL GPS ── */
+.manual-panel{grid-column:2;grid-row:2}
+
+/* Students ── */
+.stu-panel{grid-column:1/-1;grid-row:3}
+table{width:100%;border-collapse:collapse}
+thead th{padding:.75rem 1rem;font-family:'Orbitron',monospace;font-size:.58rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.06);text-align:left}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .2s}
+tbody tr:hover{background:rgba(0,245,255,.03)}
+tbody td{padding:.82rem 1rem;font-size:.92rem}
+.ucel{display:flex;align-items:center;gap:.6rem}
+.ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#0f172a;flex-shrink:0}
+.sbdg{background:rgba(0,245,255,.08);border:1px solid rgba(0,245,255,.15);border-radius:6px;padding:.18rem .5rem;font-size:.78rem;color:var(--cyan)}
+.dbdg{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.15);border-radius:6px;padding:.18rem .5rem;font-size:.78rem;color:var(--purple)}
+.empty{text-align:center;padding:2.5rem;color:var(--muted);font-size:.9rem}
+.eico{font-size:2.2rem;margin-bottom:.4rem}
+
+/* Toast */
+.toast{position:fixed;bottom:1.8rem;right:1.8rem;background:rgba(15,23,42,.97);
+  border:1px solid var(--green);border-radius:12px;padding:.75rem 1.1rem;
+  font-size:.85rem;font-weight:600;color:var(--green);z-index:9999;
+  transform:translateY(80px);opacity:0;transition:all .3s;box-shadow:0 0 22px rgba(34,197,94,.2)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.err{border-color:var(--red);color:#f87171;box-shadow:0 0 22px rgba(239,68,68,.2)}
+
+/* Traccar connection status */
+.tc-status{display:flex;align-items:center;gap:.5rem;padding:.5rem .8rem;border-radius:9px;font-size:.78rem;font-weight:600;margin-bottom:.8rem}
+.tc-ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:var(--green)}
+.tc-fail{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:#f87171}
+.tc-dot{width:7px;height:7px;border-radius:50%}
+.tc-dot.on{background:var(--green);box-shadow:0 0 7px var(--green);animation:blink 1.5s infinite}
+.tc-dot.off{background:var(--red);box-shadow:0 0 7px var(--red)}
+
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:1024px){.dash{grid-template-columns:1fr;}.stats-panel,.manual-panel{grid-column:1}}
+@media(max-width:600px){.stgrid{grid-template-columns:1fr 1fr}.topbar{padding:.75rem 1rem}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">SMART<b>BUS</b><small>ADMIN</small></div>
+  <div class="clock" id="clk">--:--:--</div>
+  <div class="tbr">
+    <div class="ac">⚙️ Administrator</div>
+    <button class="lbtn" onclick="logout()">LOGOUT</button>
+  </div>
+</div>
+
+<div class="dash">
+
+  <!-- Bus Status Card -->
+  <div class="card bus-panel" style="grid-column:1;grid-row:1">
+    <div class="ch"><div class="ct">Bus Live Status</div><div class="badge b-off" id="bs-badge">OFFLINE</div></div>
+    <div class="cb">
+      <div class="tc-status tc-fail" id="tc-status">
+        <div class="tc-dot off" id="tc-dot"></div>
+        <span id="tc-txt">Connecting to Traccar...</span>
+      </div>
+      <div class="gps-box">
+        <div><span class="gk">LAT    </span><span id="bs-lat">—</span></div>
+        <div><span class="gk">LNG    </span><span id="bs-lng">—</span></div>
+        <div><span class="gk">SPEED  </span><span id="bs-spd">—</span></div>
+        <div><span class="gk">UPDATE </span><span id="bs-ts">—</span></div>
+      </div>
+      <div id="bs-err" style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:9px;padding:.65rem;font-size:.78rem;color:#f87171;display:none;line-height:1.5;margin-bottom:.8rem"></div>
+      <div style="background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:.5rem .8rem;font-size:.75rem;color:var(--muted)">
+        Auto-refreshing every 3 s via Traccar API
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Tiles -->
+  <div class="stats-panel">
+    <div class="stgrid">
+      <div class="stile c"><div class="tico">👥</div><div class="tval c" id="t-stu">0</div><div class="tlab">Students</div></div>
+      <div class="stile g"><div class="tico">📡</div><div class="tval g" id="t-con">OFFLINE</div><div class="tlab">Traccar</div></div>
+      <div class="stile p"><div class="tico">🚌</div><div class="tval p" id="t-spd">0 km/h</div><div class="tlab">Bus Speed</div></div>
+    </div>
+  </div>
+
+  <!-- Traccar Config -->
+  <div class="card trac-panel">
+    <div class="ch"><div class="ct">Traccar Server Config</div><div class="badge b-warn">SETUP</div></div>
+    <div class="cb">
+      <label class="slabel">Server URL</label>
+      <input class="inp" id="tc-host" placeholder="http://localhost:8082" value="http://localhost:8082"/>
+      <div class="row2">
+        <div><label class="slabel">Username</label><input class="inp" id="tc-user" placeholder="admin" value="admin"/></div>
+        <div><label class="slabel">Password</label><input class="inp" type="password" id="tc-pass" placeholder="••••••"/></div>
+      </div>
+      <label class="slabel">Device ID (optional)</label>
+      <input class="inp" id="tc-dev" placeholder="Leave blank for first device"/>
+      <button class="btn btn-p" onclick="saveTraccar()">SAVE TRACCAR CONFIG</button>
+      <button class="btn btn-c" onclick="testTraccar()">TEST CONNECTION</button>
+    </div>
+  </div>
+
+  <!-- Manual GPS Override -->
+  <div class="card manual-panel">
+    <div class="ch"><div class="ct">Manual GPS Override</div><div class="badge b-warn">ADMIN ONLY</div></div>
+    <div class="cb">
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;line-height:1.5">
+        Use this to test student tracking without a real Traccar device, or to override the bus position manually.
+      </p>
+      <div class="row2">
+        <div><label class="slabel">Latitude</label><input class="inp" id="m-lat" type="number" step="0.0001" value="13.0827"/></div>
+        <div><label class="slabel">Longitude</label><input class="inp" id="m-lng" type="number" step="0.0001" value="80.2707"/></div>
+      </div>
+      <label class="slabel">Speed (m/s, 0 = stopped)</label>
+      <input class="inp" id="m-spd" type="number" step="0.1" value="8.3" placeholder="8.3 = 30 km/h"/>
+      <button class="btn btn-g" onclick="sendManual()">BROADCAST MANUAL POSITION</button>
+      <hr class="divider"/>
+      <p style="font-size:.78rem;color:var(--muted)">
+        📍 Preset locations for quick testing:
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.6rem">
+        <button class="btn" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);color:var(--muted);padding:.45rem" onclick="setPreset(13.0827,80.2707,'Chennai Central')">Chennai Central</button>
+        <button class="btn" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);color:var(--muted);padding:.45rem" onclick="setPreset(13.0604,80.2496,'T Nagar')">T Nagar</button>
+        <button class="btn" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);color:var(--muted);padding:.45rem" onclick="setPreset(13.0067,80.2206,'Tambaram')">Tambaram</button>
+        <button class="btn" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);color:var(--muted);padding:.45rem" onclick="setPreset(13.1067,80.2830,'Perambur')">Perambur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students Table -->
+  <div class="card stu-panel">
+    <div class="ch">
+      <div class="ct">Student Management</div>
+      <div style="display:flex;gap:.6rem;align-items:center">
+        <span style="font-size:.75rem;color:var(--muted)" id="stu-lbl">0 students</span>
+        <button class="btn" style="background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.18);color:var(--cyan);padding:.3rem .7rem;width:auto" onclick="loadStudents()">↻ REFRESH</button>
+      </div>
+    </div>
+    <div class="cb" style="padding:0">
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Student</th><th>Bus Stop</th><th>Department</th><th>Year</th><th>Action</th></tr></thead>
+          <tbody id="stbody"><tr><td colspan="5"><div class="empty"><div class="eico">👤</div>Loading...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Clock ──────────────────────────────────────────────────────────────────────
+setInterval(()=>document.getElementById('clk').textContent=new Date().toLocaleTimeString('en-US',{hour12:false}),1000);
+
+// ── Toast ──────────────────────────────────────────────────────────────────────
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.className='toast show'+(type==='err'?' err':'');
+  setTimeout(()=>t.className='toast',3200);
+}
+
+// ── Bus Location Poll ──────────────────────────────────────────────────────────
+async function pollBus(){
+  try{
+    const r=await fetch('/bus-location');
+    const d=await r.json();
+
+    // Traccar status
+    const tcs=document.getElementById('tc-status');
+    const tcd=document.getElementById('tc-dot');
+    const tct=document.getElementById('tc-txt');
+    if(d.traccar_connected){
+      tcs.className='tc-status tc-ok';tcd.className='tc-dot on';tct.textContent='Traccar Connected';
+      document.getElementById('t-con').textContent='LIVE';
+    } else {
+      tcs.className='tc-status tc-fail';tcd.className='tc-dot off';
+      tct.textContent=d.error||'Traccar Offline';
+      document.getElementById('t-con').textContent='OFFLINE';
+    }
+
+    // Error
+    const eb=document.getElementById('bs-err');
+    if(d.error&&!d.traccar_connected){eb.textContent='⚠ '+d.error;eb.style.display='block'}
+    else eb.style.display='none';
+
+    // Status badge
+    const badge=document.getElementById('bs-badge');
+    if(d.active){badge.textContent='LIVE';badge.className='badge b-on'}
+    else{badge.textContent='OFFLINE';badge.className='badge b-off'}
+
+    document.getElementById('bs-lat').textContent=d.latitude.toFixed(6);
+    document.getElementById('bs-lng').textContent=d.longitude.toFixed(6);
+    document.getElementById('bs-spd').textContent=(d.speed*3.6).toFixed(1)+' km/h';
+    document.getElementById('bs-ts').textContent=d.last_update||'—';
+    document.getElementById('t-spd').textContent=(d.speed*3.6).toFixed(1)+' km/h';
+  }catch(e){console.error(e)}
+}
+
+// ── Traccar Config ─────────────────────────────────────────────────────────────
+async function saveTraccar(){
+  const r=await fetch('/traccar-config',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      host:document.getElementById('tc-host').value.trim(),
+      username:document.getElementById('tc-user').value.trim(),
+      password:document.getElementById('tc-pass').value.trim(),
+      device_id:document.getElementById('tc-dev').value.trim()||null
+    })});
+  const d=await r.json();
+  if(d.success)toast('✓ Traccar config saved');else toast('✗ '+d.message,'err');
+}
+
+async function testTraccar(){
+  toast('Testing connection...');
+  const r=await fetch('/traccar-status');
+  const d=await r.json();
+  if(d.connected)toast('✓ Traccar connected: '+d.host);
+  else toast('✗ Cannot connect: '+(d.error||'unknown'),'err');
+}
+
+// ── Manual GPS ─────────────────────────────────────────────────────────────────
+async function sendManual(){
+  const lat=parseFloat(document.getElementById('m-lat').value);
+  const lng=parseFloat(document.getElementById('m-lng').value);
+  const spd=parseFloat(document.getElementById('m-spd').value)||0;
+  if(isNaN(lat)||isNaN(lng)){toast('Enter valid coordinates','err');return}
+  const r=await fetch('/set-location',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({latitude:lat,longitude:lng,speed:spd})});
+  const d=await r.json();
+  if(d.success)toast('✓ Position broadcast: '+lat.toFixed(4)+', '+lng.toFixed(4));
+  else toast('✗ '+d.message,'err');
+}
+
+function setPreset(lat,lng,name){
+  document.getElementById('m-lat').value=lat;
+  document.getElementById('m-lng').value=lng;
+  toast('Preset: '+name);
+}
+
+// ── Students ───────────────────────────────────────────────────────────────────
+async function loadStudents(){
+  try{
+    const r=await fetch('/students');
+    const d=await r.json();
+    if(!d.success)return;
+    const s=d.students;
+    document.getElementById('t-stu').textContent=s.length;
+    document.getElementById('stu-lbl').textContent=s.length+' student'+(s.length!==1?'s':'');
+    const tb=document.getElementById('stbody');
+    if(!s.length){
+      tb.innerHTML=`<tr><td colspan="5"><div class="empty"><div class="eico">👤</div>No students registered</div></td></tr>`;
+      return;
+    }
+    tb.innerHTML=s.map(u=>`
+      <tr id="r${u.id}">
+        <td><div class="ucel"><div class="ava">${u.username[0].toUpperCase()}</div><span>${u.username}</span></div></td>
+        <td><span class="sbdg">${u.stop||'—'}</span></td>
+        <td><span class="dbdg">${u.department||'—'}</span></td>
+        <td>${u.year||'—'}</td>
+        <td><button class="btn-del" onclick="delStudent(${u.id})">✕ DELETE</button></td>
+      </tr>`).join('');
+  }catch(e){toast('Failed to load students','err')}
+}
+
+async function delStudent(id){
+  if(!confirm('Delete this student account?'))return;
+  const r=await fetch('/delete-user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d=await r.json();
+  if(d.success){toast('✓ Student deleted');loadStudents()}
+  else toast('✗ '+d.message,'err');
+}
+
+async function logout(){
+  await fetch('/logout',{method:'POST'});location.href='/';
+}
+
+// Init
+loadStudents();
+pollBus();
+setInterval(pollBus,3000);
+</script>
+</body>
+</html>
